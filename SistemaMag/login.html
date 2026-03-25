@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — CheckLab 3D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <script src="js/auth.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --neutral-100: #f3f4f6;
+      --neutral-200: #e5e7eb;
+      --neutral-300: #d1d5db;
+      --neutral-400: #9ca3af;
+      --neutral-500: #6b7280;
+      --neutral-600: #4b5563;
+      --neutral-700: #374151;
+      --neutral-800: #1f2937;
+      --neutral-900: #111827;
+      --font: 'Inter', -apple-system, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 40%, #1d4ed8 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Efeito de fundo animado */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 30% 40%, rgba(37,99,235,0.3) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 70%, rgba(16,185,129,0.15) 0%, transparent 50%);
+      animation: bgMove 8s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes bgMove {
+      0%   { transform: translate(0, 0); }
+      100% { transform: translate(3%, 3%); }
+    }
+
+    .login-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* LOGO / TOPO */
+    .login-brand {
+      text-align: center;
+      margin-bottom: 32px;
+      color: #fff;
+    }
+
+    .brand-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #fff;
+      margin: 0 auto 16px;
+      box-shadow: 0 8px 32px rgba(59,130,246,0.5);
+    }
+
+    .brand-name {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: #fff;
+    }
+
+    .brand-sub {
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.6);
+      margin-top: 4px;
+    }
+
+    /* CARD */
+    .login-card {
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 36px 36px 32px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--neutral-800);
+      margin-bottom: 6px;
+    }
+
+    .card-sub {
+      font-size: 0.85rem;
+      color: var(--neutral-500);
+      margin-bottom: 28px;
+    }
+
+    /* FORM */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--neutral-700);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--neutral-400);
+      font-size: 0.9rem;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border: 1.5px solid var(--neutral-300);
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 0.95rem;
+      color: var(--neutral-800);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    .input-wrap input.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.1);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--neutral-400);
+      font-size: 0.85rem;
+      transition: color 0.2s;
+      padding: 4px;
+    }
+
+    .toggle-password:hover { color: var(--primary); }
+
+    /* ERROR MSG */
+    .error-msg {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .error-msg.visible {
+      display: flex;
+    }
+
+    /* BTN */
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(37,99,235,0.35);
+      margin-top: 4px;
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37,99,235,0.45);
+    }
+
+    .btn-login:active { transform: translateY(0); }
+
+    .btn-login.loading {
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    /* DIVISOR */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0 18px;
+      color: var(--neutral-400);
+      font-size: 0.78rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--neutral-200);
+    }
+
+    /* CREDENCIAIS DE DEMO */
+    .demo-creds {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .demo-creds-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .demo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #dbeafe;
+      font-size: 0.82rem;
+      gap: 8px;
+    }
+
+    .demo-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .demo-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      color: var(--neutral-700);
+      min-width: 90px;
+    }
+
+    .demo-role .badge-admin { color: #7c3aed; }
+    .demo-role .badge-user  { color: var(--primary); }
+
+    .demo-creds-data {
+      color: var(--neutral-600);
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+    }
+
+    .btn-fill {
+      background: none;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-fill:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* FOOTER */
+    .login-footer {
+      text-align: center;
+      margin-top: 20px;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-wrap">
+
+    <!-- MARCA -->
+    <div class="login-brand">
+      <div class="brand-icon">
+        <i class="fas fa-flask"></i>
+      </div>
+      <div class="brand-name">CheckLab 3D</div>
+      <div class="brand-sub">Sistema de Calibração – Impressão 3D em Resina</div>
+    </div>
+
+    <!-- CARD DE LOGIN -->
+    <div class="login-card">
+      <div class="card-title">Bem-vindo de volta 👋</div>
+      <div class="card-sub">Entre com suas credenciais para continuar</div>
+
+      <!-- MENSAGEM DE ERRO -->
+      <div class="error-msg" id="errorMsg">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="errorText">Usuário ou senha inválidos.</span>
+      </div>
+
+      <!-- FORMULÁRIO -->
+      <form id="loginForm" onsubmit="doLogin(event)" novalidate>
+
+        <div class="form-group">
+          <label for="loginUser"><i class="fas fa-user"></i> Usuário</label>
+          <div class="input-wrap">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" id="loginUser" placeholder="Digite seu usuário"
+                   autocomplete="username" autocapitalize="none" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPass"><i class="fas fa-lock"></i> Senha</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="loginPass" placeholder="Digite sua senha"
+                   autocomplete="current-password" required />
+            <button type="button" class="toggle-password" onclick="togglePass()" id="passToggle" title="Mostrar/ocultar senha">
+              <i class="fas fa-eye" id="passIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login" id="btnLogin">
+          <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+
+      </form>
+
+      <!-- DEMO CREDS -->
+      <div class="divider">Credenciais de acesso inicial</div>
+
+      <div class="demo-creds">
+        <div class="demo-creds-title">
+          <i class="fas fa-key"></i> Acessos padrão (altere após primeiro login)
+        </div>
+        <div class="demo-item">
+          <span class="demo-role"><i class="fas fa-crown badge-admin"></i> Admin</span>
+          <span class="demo-creds-data">admin / admin123</span>
+          <button class="btn-fill" onclick="fillCred('admin','admin123')">Usar</button>
+        </div>
+        <div class="demo-item">
+          <span class="demo-role"><i class="fas fa-user badge-user"></i> Usuário</span>
+          <span class="demo-creds-data">usuario / user123</span>
+          <button class="btn-fill" onclick="fillCred('usuario','user123')">Usar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      CheckLab 3D &copy; <span id="year"></span> — Todos os direitos reservados
+    </div>
+  </div>
+
+  <script>
+    // Redirecionar se já logado
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year').textContent = new Date().getFullYear();
+      const sess = getSession();
+      if (sess) {
+        window.location.href = sess.role === 'admin' ? 'admin.html' : 'index.html';
+      }
+    });
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const userEl = document.getElementById('loginUser');
+      const passEl = document.getElementById('loginPass');
+      const errMsg = document.getElementById('errorMsg');
+      const errTxt = document.getElementById('errorText');
+      const btn    = document.getElementById('btnLogin');
+
+      userEl.classList.remove('error');
+      passEl.classList.remove('error');
+      errMsg.classList.remove('visible');
+
+      const username = userEl.value.trim();
+      const password = passEl.value;
+
+      if (!username || !password) {
+        errTxt.textContent = 'Preencha o usuário e a senha.';
+        errMsg.classList.add('visible');
+        if (!username) userEl.classList.add('error');
+        if (!password) passEl.classList.add('error');
+        return;
+      }
+
+      btn.classList.add('loading');
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+
+      const result = await login(username, password);
+
+      btn.classList.remove('loading');
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar';
+
+      if (result.success) {
+        btn.innerHTML = '<i class="fas fa-check"></i> Redirecionando...';
+        const dest = result.session.role === 'admin' ? 'admin.html' : 'index.html';
+        window.location.href = dest;
+      } else {
+        errTxt.textContent = result.error;
+        errMsg.classList.add('visible');
+        userEl.classList.add('error');
+        passEl.classList.add('error');
+        passEl.value = '';
+        passEl.focus();
+      }
+    }
+
+    function togglePass() {
+      const passEl = document.getElementById('loginPass');
+      const icon   = document.getElementById('passIcon');
+      if (passEl.type === 'password') {
+        passEl.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        passEl.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+
+    function fillCred(user, pass) {
+      document.getElementById('loginUser').value = user;
+      document.getElementById('loginPass').value = pass;
+      document.getElementById('loginUser').focus();
+    }
+  </script>
+</body>
+</html>

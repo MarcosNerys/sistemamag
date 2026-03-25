@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Administrativo — CheckLab 3D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <script src="js/auth.js"></script>
+  <style>
+    :root {
+      --primary:#2563eb; --primary-dark:#1d4ed8; --primary-light:#eff6ff;
+      --success:#16a34a; --success-light:#f0fdf4;
+      --danger:#dc2626;  --danger-light:#fef2f2;
+      --warning:#d97706; --warning-light:#fffbeb;
+      --purple:#7c3aed;  --purple-light:#f5f3ff;
+      --n50:#f9fafb; --n100:#f3f4f6; --n200:#e5e7eb; --n300:#d1d5db;
+      --n400:#9ca3af; --n500:#6b7280; --n600:#4b5563; --n700:#374151;
+      --n800:#1f2937; --n900:#111827;
+      --font:'Inter',-apple-system,sans-serif;
+      --radius:10px; --radius-lg:16px;
+      --shadow:0 4px 12px rgba(0,0,0,.08);
+      --shadow-lg:0 10px 30px rgba(0,0,0,.12);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:var(--font);background:var(--n100);color:var(--n800);min-height:100vh;}
+
+    /* ── LAYOUT ─────────────────────────────────────────────── */
+    .layout{display:flex;min-height:100vh;}
+
+    /* ── SIDEBAR ─────────────────────────────────────────────── */
+    .sidebar{
+      width:250px;flex-shrink:0;
+      background:linear-gradient(180deg,#0f172a 0%,#1e3a8a 100%);
+      display:flex;flex-direction:column;
+      position:sticky;top:0;height:100vh;overflow-y:auto;
+    }
+    .sb-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1);
+      display:flex;align-items:center;gap:12px;}
+    .sb-brand-icon{width:40px;height:40px;border-radius:10px;
+      background:linear-gradient(135deg,#3b82f6,#06b6d4);
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.1rem;color:#fff;flex-shrink:0;}
+    .sb-brand-name{font-size:1.05rem;font-weight:800;color:#fff;letter-spacing:-.3px;}
+    .sb-brand-sub{font-size:.68rem;color:rgba(255,255,255,.45);margin-top:1px;}
+
+    .sb-nav{flex:1;padding:12px 0;}
+    .sb-section{font-size:.65rem;font-weight:700;text-transform:uppercase;
+      letter-spacing:.8px;color:rgba(255,255,255,.3);padding:14px 20px 5px;}
+    .sb-item{display:flex;align-items:center;gap:10px;padding:10px 20px;
+      font-size:.86rem;font-weight:500;color:rgba(255,255,255,.65);
+      cursor:pointer;border-left:3px solid transparent;transition:all .15s;
+      text-decoration:none;}
+    .sb-item i{width:18px;text-align:center;font-size:.82rem;}
+    .sb-item:hover{background:rgba(255,255,255,.08);color:#fff;border-left-color:#3b82f6;}
+    .sb-item.active{background:rgba(59,130,246,.2);color:#fff;border-left-color:#3b82f6;font-weight:600;}
+
+    .sb-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,.1);}
+    .sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+    .sb-avatar{width:36px;height:36px;border-radius:50%;
+      background:linear-gradient(135deg,#3b82f6,#06b6d4);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;font-size:.88rem;color:#fff;flex-shrink:0;}
+    .sb-uname{font-size:.84rem;font-weight:600;color:#fff;}
+    .sb-urole{font-size:.7rem;color:rgba(255,255,255,.45);}
+    .btn-logout{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+      color:rgba(255,255,255,.65);padding:8px;border-radius:8px;font-family:var(--font);
+      font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      gap:6px;transition:all .2s;}
+    .btn-logout:hover{background:rgba(220,38,38,.3);border-color:rgba(220,38,38,.4);color:#fca5a5;}
+
+    /* ── MAIN ─────────────────────────────────────────────────── */
+    .main{flex:1;overflow-y:auto;}
+    .topbar{background:#fff;border-bottom:1px solid var(--n200);padding:14px 28px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .topbar-title{font-size:1.05rem;font-weight:700;color:var(--n800);
+      display:flex;align-items:center;gap:10px;}
+    .topbar-title i{color:var(--primary);}
+    .topbar-actions{display:flex;gap:8px;}
+
+    .content{padding:24px 28px;max-width:1100px;margin:0 auto;}
+
+    /* ── TABS ─────────────────────────────────────────────────── */
+    .tab-bar{display:flex;gap:3px;background:var(--n200);border-radius:10px;
+      padding:4px;margin-bottom:24px;flex-wrap:wrap;}
+    .tab-btn{flex:1;min-width:110px;padding:9px 14px;background:transparent;
+      border:none;border-radius:7px;font-family:var(--font);font-size:.83rem;
+      font-weight:600;color:var(--n500);cursor:pointer;transition:all .2s;
+      display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}
+    .tab-btn.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.1);}
+    .tab-btn:hover:not(.active){color:var(--n700);}
+    .tab-panel{display:none;} .tab-panel.active{display:block;}
+
+    /* ── STAT CARDS ───────────────────────────────────────────── */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:22px;}
+    .stat-card{background:#fff;border-radius:var(--radius-lg);padding:18px;
+      display:flex;align-items:center;gap:14px;
+      box-shadow:var(--shadow);border:1px solid var(--n200);}
+    .stat-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;
+      justify-content:center;font-size:1.15rem;flex-shrink:0;}
+    .si-blue{background:var(--primary-light);color:var(--primary);}
+    .si-green{background:var(--success-light);color:var(--success);}
+    .si-purple{background:var(--purple-light);color:var(--purple);}
+    .si-orange{background:var(--warning-light);color:var(--warning);}
+    .si-teal{background:#f0fdfa;color:#0d9488;}
+    .stat-val{font-size:1.75rem;font-weight:800;color:var(--n900);line-height:1;}
+    .stat-lbl{font-size:.76rem;color:var(--n500);margin-top:2px;}
+
+    /* ── TABLE CARD ───────────────────────────────────────────── */
+    .tcard{background:#fff;border-radius:var(--radius-lg);box-shadow:var(--shadow);
+      border:1px solid var(--n200);overflow:hidden;margin-bottom:20px;}
+    .tcard-head{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid var(--n200);flex-wrap:wrap;gap:10px;}
+    .tcard-title{font-size:.92rem;font-weight:700;color:var(--n800);
+      display:flex;align-items:center;gap:8px;}
+    .tcard-title i{color:var(--primary);}
+
+    .adm-table{width:100%;border-collapse:collapse;}
+    .adm-table th{background:var(--n50);padding:9px 14px;font-size:.72rem;
+      font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--n500);
+      text-align:left;border-bottom:1px solid var(--n200);}
+    .adm-table td{padding:11px 14px;font-size:.86rem;color:var(--n700);
+      border-bottom:1px solid var(--n100);vertical-align:middle;}
+    .adm-table tr:last-child td{border-bottom:none;}
+    .adm-table tr:hover td{background:var(--n50);}
+
+    /* ── BADGES ───────────────────────────────────────────────── */
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;
+      border-radius:100px;font-size:.73rem;font-weight:700;}
+    .badge-admin{background:var(--purple-light);color:var(--purple);border:1px solid #ddd6fe;}
+    .badge-user{background:var(--primary-light);color:var(--primary);border:1px solid #bfdbfe;}
+    .badge-active{background:var(--success-light);color:var(--success);border:1px solid #bbf7d0;}
+    .badge-inactive{background:var(--n100);color:var(--n500);border:1px solid var(--n200);}
+
+    /* ── ACTION BUTTONS ───────────────────────────────────────── */
+    .action-btns{display:flex;gap:5px;}
+    .btn-icon{width:30px;height:30px;border-radius:6px;border:1px solid var(--n200);
+      background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      font-size:.78rem;color:var(--n500);transition:all .15s;}
+    .btn-icon:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light);}
+    .btn-icon.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-light);}
+    .btn-icon.success-btn:hover{border-color:var(--success);color:var(--success);background:var(--success-light);}
+
+    /* ── AVATAR ───────────────────────────────────────────────── */
+    .user-avatar-sm{width:34px;height:34px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:.8rem;font-weight:800;color:#fff;flex-shrink:0;}
+
+    /* ── MODALS ───────────────────────────────────────────────── */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+      backdrop-filter:blur(4px);z-index:9000;align-items:center;justify-content:center;padding:16px;}
+    .overlay.open{display:flex;}
+
+    .modal{background:#fff;border-radius:var(--radius-lg);width:100%;max-width:520px;
+      box-shadow:0 24px 64px rgba(0,0,0,.25);animation:modalIn .2s ease;
+      max-height:90vh;display:flex;flex-direction:column;}
+    @keyframes modalIn{
+      from{opacity:0;transform:scale(.95) translateY(-10px);}
+      to{opacity:1;transform:scale(1) translateY(0);}
+    }
+
+    .modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--n200);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;}
+    .modal-title{font-size:1.05rem;font-weight:700;color:var(--n800);
+      display:flex;align-items:center;gap:8px;}
+    .modal-title i{color:var(--primary);}
+    .modal-close{width:32px;height:32px;border-radius:8px;border:1px solid var(--n200);
+      background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      font-size:.85rem;color:var(--n500);transition:all .15s;}
+    .modal-close:hover{background:var(--danger-light);border-color:#fca5a5;color:var(--danger);}
+
+    .modal-body{padding:20px 24px;overflow-y:auto;flex:1;}
+    .modal-footer{padding:14px 24px;border-top:1px solid var(--n200);
+      display:flex;gap:10px;justify-content:flex-end;flex-shrink:0;}
+
+    /* ── FORM ELEMENTS ─────────────────────────────────────────── */
+    .fg{margin-bottom:14px;}
+    .fg label{display:block;font-size:.78rem;font-weight:700;
+      text-transform:uppercase;letter-spacing:.3px;color:var(--n600);margin-bottom:5px;}
+    .fg label .req{color:var(--danger);}
+    .fg label .opt{color:var(--n400);font-weight:400;text-transform:none;font-size:.76rem;}
+
+    .fg input,.fg select,.fg textarea{
+      width:100%;padding:9px 12px;border:1.5px solid var(--n300);
+      border-radius:8px;font-family:var(--font);font-size:.9rem;color:var(--n800);
+      background:#fff;transition:border-color .2s,box-shadow .2s;}
+    .fg input:focus,.fg select:focus,.fg textarea:focus{
+      outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+    .fg input.error{border-color:var(--danger);box-shadow:0 0 0 3px rgba(220,38,38,.1);}
+    .fg textarea{resize:vertical;min-height:80px;}
+    .fg select{appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer;}
+
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    @media(max-width:520px){.form-row{grid-template-columns:1fr;}}
+
+    .input-wrap{position:relative;display:flex;align-items:center;}
+    .input-icon{position:absolute;left:12px;color:var(--n400);font-size:.85rem;pointer-events:none;z-index:1;}
+    .input-wrap input{padding-left:36px;}
+    .input-wrap input:focus{position:relative;}
+    .eye-btn{position:absolute;right:10px;background:none;border:none;
+      cursor:pointer;color:var(--n400);font-size:.82rem;padding:4px;transition:color .15s;}
+    .eye-btn:hover{color:var(--primary);}
+
+    .pwd-strength{margin-top:6px;}
+    .pwd-strength-bar{height:4px;border-radius:2px;background:var(--n200);overflow:hidden;}
+    .pwd-strength-fill{height:100%;border-radius:2px;transition:all .3s;width:0%;}
+    .pwd-strength-text{font-size:.72rem;margin-top:3px;color:var(--n500);}
+
+    /* ── PERMISSÕES VISUAL ───────────────────────────────────── */
+    .role-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .role-card{border:2px solid var(--n200);border-radius:10px;padding:14px;
+      cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:6px;}
+    .role-card:hover{border-color:var(--primary);}
+    .role-card.selected-admin{border-color:var(--purple);background:var(--purple-light);}
+    .role-card.selected-user{border-color:var(--primary);background:var(--primary-light);}
+    .role-card input[type=radio]{display:none;}
+    .role-card-icon{font-size:1.4rem;}
+    .role-card-label{font-size:.88rem;font-weight:700;color:var(--n800);}
+    .role-card-desc{font-size:.74rem;color:var(--n500);line-height:1.4;}
+    .role-card.selected-admin .role-card-label{color:var(--purple);}
+    .role-card.selected-user .role-card-label{color:var(--primary);}
+
+    /* ── PERMISSÕES CHIP LIST ─────────────────────────────────── */
+    .perms-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+    .perm-item{display:flex;align-items:center;gap:8px;padding:7px 10px;
+      background:var(--n50);border-radius:7px;font-size:.82rem;color:var(--n700);}
+    .perm-item i{width:16px;text-align:center;font-size:.8rem;}
+    .perm-ok{color:var(--success);}
+    .perm-no{color:var(--n400);}
+
+    /* ── ALERT / ERROR ─────────────────────────────────────────── */
+    .alert{display:none;padding:10px 14px;border-radius:8px;
+      font-size:.83rem;font-weight:500;margin-bottom:14px;
+      display:flex;align-items:center;gap:8px;}
+    .alert.visible{display:flex;}
+    .alert-error{background:var(--danger-light);border:1px solid #fca5a5;color:var(--danger);}
+    .alert-success{background:var(--success-light);border:1px solid #86efac;color:var(--success);}
+
+    /* ── BUTTONS ──────────────────────────────────────────────── */
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;
+      border-radius:8px;border:none;font-family:var(--font);font-size:.86rem;
+      font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;white-space:nowrap;}
+    .btn:active{transform:scale(.97);}
+    .btn-primary{background:var(--primary);color:#fff;}
+    .btn-primary:hover{background:var(--primary-dark);}
+    .btn-secondary{background:var(--n100);color:var(--n700);border:1px solid var(--n200);}
+    .btn-secondary:hover{background:var(--n200);}
+    .btn-success{background:var(--success);color:#fff;}
+    .btn-success:hover{background:#15803d;}
+    .btn-danger{background:var(--danger);color:#fff;}
+    .btn-danger:hover{background:#b91c1c;}
+
+    /* ── QUICK ACTIONS ────────────────────────────────────────── */
+    .quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+    .qcard{background:#fff;border:1.5px solid var(--n200);border-radius:var(--radius-lg);
+      padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;
+      cursor:pointer;transition:all .2s;text-decoration:none;text-align:center;}
+    .qcard:hover{border-color:var(--primary);box-shadow:0 4px 16px rgba(37,99,235,.1);transform:translateY(-2px);}
+    .qcard-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+    .qcard-label{font-size:.84rem;font-weight:700;color:var(--n700);}
+    .qcard-sub{font-size:.73rem;color:var(--n400);}
+
+    /* ── INFO BANNER ──────────────────────────────────────────── */
+    .info-banner{background:var(--primary-light);border:1px solid #bfdbfe;border-radius:10px;
+      padding:12px 16px;font-size:.83rem;color:var(--primary-dark);
+      display:flex;align-items:flex-start;gap:8px;margin-bottom:18px;}
+    .info-banner i{flex-shrink:0;margin-top:2px;}
+
+    /* ── SECTION LABEL ────────────────────────────────────────── */
+    .section-label{font-size:.8rem;font-weight:700;text-transform:uppercase;
+      letter-spacing:.5px;color:var(--n500);margin:0 0 14px;
+      display:flex;align-items:center;gap:8px;}
+    .section-label i{color:var(--primary);}
+
+    /* ── SETTINGS ─────────────────────────────────────────────── */
+    .settings-card{background:#fff;border-radius:var(--radius-lg);
+      box-shadow:var(--shadow);border:1px solid var(--n200);padding:24px;margin-bottom:18px;}
+    .settings-title{font-size:.95rem;font-weight:700;color:var(--n800);
+      margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+    .settings-sub{font-size:.83rem;color:var(--n500);margin-bottom:18px;}
+
+    /* ── EMPTY STATE ──────────────────────────────────────────── */
+    .empty-state{text-align:center;padding:40px 20px;color:var(--n400);}
+    .empty-state i{font-size:2.5rem;margin-bottom:12px;display:block;}
+    .empty-state p{font-size:.88rem;}
+
+    /* ── TOAST ────────────────────────────────────────────────── */
+    .toast{position:fixed;bottom:24px;right:24px;padding:12px 18px;border-radius:10px;
+      font-size:.86rem;font-weight:500;color:#fff;box-shadow:var(--shadow-lg);
+      opacity:0;transform:translateY(10px);transition:all .3s;z-index:9999;
+      max-width:300px;pointer-events:none;}
+    .toast.show{opacity:1;transform:translateY(0);}
+    .toast-success{background:var(--success);}
+    .toast-error{background:var(--danger);}
+    .toast-warning{background:var(--warning);}
+
+    /* ── SPINNER ──────────────────────────────────────────────── */
+    .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);
+      border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* ── LOADING OVERLAY ──────────────────────────────────────── */
+    #loadingOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);
+      backdrop-filter:blur(2px);z-index:8000;align-items:center;justify-content:center;
+      flex-direction:column;gap:14px;}
+    #loadingOverlay.show{display:flex;}
+    #loadingOverlay .spinner{width:40px;height:40px;border-color:rgba(37,99,235,.2);
+      border-top-color:var(--primary);}
+    #loadingOverlay p{font-size:.88rem;color:var(--n500);}
+
+    @media(max-width:768px){
+      .sidebar{display:none;}
+      .content{padding:16px;}
+      .topbar{padding:12px 16px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <p>Carregando...</p>
+</div>
+
+<div class="layout">
+
+  <!-- ════════════════════ SIDEBAR ════════════════════ -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-icon"><i class="fas fa-flask"></i></div>
+      <div>
+        <div class="sb-brand-name">CheckLab 3D</div>
+        <div class="sb-brand-sub">Painel Administrador</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section">Principal</div>
+      <div class="sb-item active" onclick="showTab('dashboard')" id="nav-dashboard">
+        <i class="fas fa-home"></i> Dashboard
+      </div>
+      <div class="sb-item" onclick="showTab('users')" id="nav-users">
+        <i class="fas fa-users"></i> Usuários
+      </div>
+      <div class="sb-item" onclick="showTab('logs')" id="nav-logs">
+        <i class="fas fa-list-alt"></i> Acessos Recentes
+      </div>
+      <div class="sb-item" onclick="showTab('settings')" id="nav-settings">
+        <i class="fas fa-cog"></i> Configurações
+      </div>
+
+      <div class="sb-section">Checklist</div>
+      <a class="sb-item" href="index.html">
+        <i class="fas fa-clipboard-list"></i> Abrir Formulário
+      </a>
+      <div class="sb-item" onclick="window.open('blank.html','_blank')">
+        <i class="fas fa-file-pdf"></i> Imprimir em Branco
+      </div>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sbAvatar">A</div>
+        <div>
+          <div class="sb-uname" id="sbName">Admin</div>
+          <div class="sb-urole">Administrador</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Sair
+      </button>
+    </div>
+  </aside>
+
+  <!-- ════════════════════ MAIN ════════════════════ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">
+        <i class="fas fa-home"></i> Dashboard
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openCreateModal()" style="font-size:.82rem;">
+          <i class="fas fa-user-plus"></i> Novo Usuário
+        </button>
+        <a href="index.html" class="btn btn-secondary" style="font-size:.82rem;">
+          <i class="fas fa-clipboard-list"></i> Formulário
+        </a>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══════ DASHBOARD ══════ -->
+      <div class="tab-panel active" id="panel-dashboard">
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><div class="stat-icon si-blue"><i class="fas fa-circle-notch fa-spin"></i></div>
+            <div><div class="stat-val">—</div><div class="stat-lbl">Carregando...</div></div></div>
+        </div>
+
+        <div class="info-banner">
+          <i class="fas fa-info-circle"></i>
+          <div><strong>Bem-vindo ao Painel Admin!</strong><br/>
+          Gerencie usuários, visualize acessos recentes e configure o sistema. Use <strong>"Novo Usuário"</strong> para criar perfis de acesso.</div>
+        </div>
+
+        <div class="section-label"><i class="fas fa-bolt"></i> Ações Rápidas</div>
+        <div class="quick-grid">
+          <div class="qcard" onclick="openCreateModal()">
+            <div class="qcard-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fas fa-user-plus"></i></div>
+            <div class="qcard-label">Novo Usuário</div>
+            <div class="qcard-sub">Criar perfil de acesso</div>
+          </div>
+          <div class="qcard" onclick="showTab('users')">
+            <div class="qcard-icon" style="background:var(--purple-light);color:var(--purple);"><i class="fas fa-users-cog"></i></div>
+            <div class="qcard-label">Gerenciar</div>
+            <div class="qcard-sub">Ver todos os usuários</div>
+          </div>
+          <a class="qcard" href="index.html">
+            <div class="qcard-icon" style="background:var(--success-light);color:var(--success);"><i class="fas fa-clipboard-check"></i></div>
+            <div class="qcard-label">Checklist</div>
+            <div class="qcard-sub">Abrir formulário</div>
+          </a>
+          <div class="qcard" onclick="window.open('blank.html','_blank')">
+            <div class="qcard-icon" style="background:var(--warning-light);color:var(--warning);"><i class="fas fa-print"></i></div>
+            <div class="qcard-label">Imprimir Branco</div>
+            <div class="qcard-sub">Checklist para papel</div>
+          </div>
+          <div class="qcard" onclick="showTab('logs')">
+            <div class="qcard-icon" style="background:#f0fdfa;color:#0d9488;"><i class="fas fa-history"></i></div>
+            <div class="qcard-label">Acessos</div>
+            <div class="qcard-sub">Ver histórico de login</div>
+          </div>
+          <div class="qcard" onclick="showTab('settings')">
+            <div class="qcard-icon" style="background:var(--n100);color:var(--n600);"><i class="fas fa-key"></i></div>
+            <div class="qcard-label">Minha Senha</div>
+            <div class="qcard-sub">Alterar credencial</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ USUÁRIOS ══════ -->
+      <div class="tab-panel" id="panel-users">
+        <div class="tcard">
+          <div class="tcard-head">
+            <div class="tcard-title"><i class="fas fa-users"></i> Usuários Cadastrados</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="searchInput" placeholder="🔍  Buscar usuário..."
+                style="padding:7px 12px;border:1.5px solid var(--n300);border-radius:8px;
+                font-family:var(--font);font-size:.84rem;width:200px;"
+                oninput="filterUsersTable(this.value)" />
+              <button class="btn btn-primary" onclick="openCreateModal()" style="font-size:.82rem;">
+                <i class="fas fa-plus"></i> Novo Usuário
+              </button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Usuário</th>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Perfil</th>
+                  <th>Status</th>
+                  <th>Último Login</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr><td colspan="7" class="empty-state" style="padding:32px;">
+                  <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;color:var(--n300);"></i>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ LOGS ══════ -->
+      <div class="tab-panel" id="panel-logs">
+        <div class="tcard">
+          <div class="tcard-head">
+            <div class="tcard-title"><i class="fas fa-list-alt"></i> Histórico de Acessos Recentes</div>
+            <button class="btn btn-secondary" onclick="loadLogs()" style="font-size:.8rem;">
+              <i class="fas fa-sync-alt"></i> Atualizar
+            </button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="adm-table">
+              <thead>
+                <tr><th>Usuário</th><th>Perfil</th><th>Data/Hora</th><th>Dispositivo</th></tr>
+              </thead>
+              <tbody id="logsBody">
+                <tr><td colspan="4" class="empty-state" style="padding:32px;">
+                  <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;color:var(--n300);"></i>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ CONFIGURAÇÕES ══════ -->
+      <div class="tab-panel" id="panel-settings">
+
+        <div class="settings-card">
+          <div class="settings-title"><i class="fas fa-key" style="color:var(--primary);"></i> Alterar Minha Senha</div>
+          <div class="settings-sub">Recomendamos alterar a senha padrão após o primeiro acesso.</div>
+          <div class="alert alert-error" id="passAlert"></div>
+          <div style="max-width:380px;display:flex;flex-direction:column;gap:12px;">
+            <div class="fg">
+              <label>Senha Atual</label>
+              <div class="input-wrap">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="passAtual" placeholder="Senha atual" />
+              </div>
+            </div>
+            <div class="fg">
+              <label>Nova Senha</label>
+              <div class="input-wrap">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="passNova" placeholder="Mínimo 6 caracteres" oninput="evalStrength(this.value,'mainStrength')" />
+                <button type="button" class="eye-btn" onclick="toggleEye('passNova',this)"><i class="fas fa-eye"></i></button>
+              </div>
+              <div class="pwd-strength" id="mainStrength" style="display:none;">
+                <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="mainStrFill"></div></div>
+                <div class="pwd-strength-text" id="mainStrText"></div>
+              </div>
+            </div>
+            <div class="fg">
+              <label>Confirmar Nova Senha</label>
+              <div class="input-wrap">
+                <i class="fas fa-lock input-icon"></i>
+                <input type="password" id="passConfirm" placeholder="Repita a nova senha" />
+              </div>
+            </div>
+            <button class="btn btn-success" style="width:fit-content;" onclick="changeMyPassword()">
+              <i class="fas fa-save"></i> Salvar Nova Senha
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-title"><i class="fas fa-database" style="color:var(--n600);"></i> Dados do Sistema</div>
+          <div class="settings-sub">Informações sobre o banco de dados e armazenamento.</div>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="dbInfo">
+            <div style="font-size:.85rem;color:var(--n500);"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ════════════════════ MODAL CRIAR/EDITAR USUÁRIO ════════════════════ -->
+<div class="overlay" id="userModal">
+  <div class="modal">
+
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"><i class="fas fa-user-plus"></i> Novo Usuário</div>
+      <button class="modal-close" onclick="closeModal('userModal')"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <input type="hidden" id="editDbId" />
+
+      <div class="alert alert-error" id="modalAlert"></div>
+
+      <!-- ── DADOS PESSOAIS ── -->
+      <div class="section-label" style="margin-bottom:10px;"><i class="fas fa-id-card"></i> Dados Pessoais</div>
+
+      <div class="form-row">
+        <div class="fg">
+          <label>Nome Completo <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" id="fName" placeholder="Ex.: Maria Oliveira" oninput="updateAvatarPreview()" />
+          </div>
+        </div>
+        <div class="fg">
+          <label>E-mail <span class="opt">(opcional)</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope input-icon"></i>
+            <input type="email" id="fEmail" placeholder="email@exemplo.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="fg">
+          <label>Usuário (login) <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-at input-icon"></i>
+            <input type="text" id="fUsername" placeholder="Ex.: maria.oliveira"
+              autocapitalize="none" oninput="this.value=this.value.toLowerCase().replace(/\s/g,'')" />
+          </div>
+        </div>
+        <div class="fg" id="fgPassword">
+          <label>Senha <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="fPassword" placeholder="Mínimo 6 caracteres"
+              oninput="evalStrength(this.value,'modalStrength')" />
+            <button type="button" class="eye-btn" onclick="toggleEye('fPassword',this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <div class="pwd-strength" id="modalStrength" style="display:none;">
+            <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="modalStrFill"></div></div>
+            <div class="pwd-strength-text" id="modalStrText"></div>
+          </div>
+        </div>
+        <div class="fg" id="fgPasswordEdit" style="display:none;">
+          <label>Nova Senha <span class="opt">(deixe em branco para manter)</span></label>
+          <div class="input-wrap">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="fPasswordEdit" placeholder="Nova senha (opcional)"
+              oninput="evalStrength(this.value,'modalStrength')" />
+            <button type="button" class="eye-btn" onclick="toggleEye('fPasswordEdit',this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <div class="pwd-strength" id="modalStrength2" style="display:none;">
+            <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="modalStrFill2"></div></div>
+            <div class="pwd-strength-text" id="modalStrText2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PERFIL DE ACESSO ── -->
+      <div class="section-label" style="margin:4px 0 10px;"><i class="fas fa-shield-alt"></i> Perfil de Acesso</div>
+
+      <div class="role-selector" id="roleSelector">
+        <label class="role-card" id="roleCardUser" onclick="selectRole('user')">
+          <input type="radio" name="fRole" value="user" />
+          <div class="role-card-icon">👤</div>
+          <div class="role-card-label">Usuário</div>
+          <div class="role-card-desc">Acesso ao formulário de checklist. Pode preencher e imprimir registros.</div>
+        </label>
+        <label class="role-card" id="roleCardAdmin" onclick="selectRole('admin')">
+          <input type="radio" name="fRole" value="admin" />
+          <div class="role-card-icon">👑</div>
+          <div class="role-card-label">Administrador</div>
+          <div class="role-card-desc">Acesso total: gerencia usuários, configurações e visualiza acessos.</div>
+        </label>
+      </div>
+
+      <!-- PERMISSÕES DINÂMICAS -->
+      <div class="perms-list" id="permsList" style="margin-top:12px;"></div>
+
+      <!-- PREVIEW DO AVATAR -->
+      <div style="display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px;background:var(--n50);border-radius:10px;">
+        <div id="avatarPreview" style="width:48px;height:48px;border-radius:50%;
+          background:linear-gradient(135deg,#3b82f6,#06b6d4);display:flex;align-items:center;
+          justify-content:center;font-weight:800;font-size:1.1rem;color:#fff;flex-shrink:0;">?</div>
+        <div>
+          <div style="font-size:.84rem;font-weight:600;color:var(--n700);" id="previewName">Novo Usuário</div>
+          <div style="font-size:.76rem;color:var(--n400);" id="previewRole">Perfil não selecionado</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('userModal')">Cancelar</button>
+      <button class="btn btn-primary" id="modalSaveBtn" onclick="saveUser()">
+        <i class="fas fa-save"></i> Salvar Usuário
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ MODAL CONFIRMAR DELETE ════════════════════ -->
+<div class="overlay" id="deleteModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" style="color:var(--danger);">
+        <i class="fas fa-exclamation-triangle"></i> Confirmar Exclusão
+      </div>
+      <button class="modal-close" onclick="closeModal('deleteModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.9rem;color:var(--n600);line-height:1.6;">
+        Tem certeza que deseja excluir o usuário
+        <strong id="deleteUserName" style="color:var(--n800);">—</strong>?<br/>
+        <span style="color:var(--danger);font-size:.83rem;">Esta ação não pode ser desfeita.</span>
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Cancelar</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">
+        <i class="fas fa-trash"></i> Excluir
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   INIT — Proteção de rota
+═══════════════════════════════════════════════════════ */
+const session = requireAdmin('index.html');
+if (!session) throw new Error('Acesso negado');
+
+document.getElementById('sbAvatar').textContent  = session.name.charAt(0).toUpperCase();
+document.getElementById('sbName').textContent    = session.name;
+
+/* ═══════════════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════════════ */
+const TABS = ['dashboard','users','logs','settings'];
+const tabTitles = {
+  dashboard:'<i class="fas fa-home"></i> Dashboard',
+  users:    '<i class="fas fa-users"></i> Usuários',
+  logs:     '<i class="fas fa-list-alt"></i> Acessos Recentes',
+  settings: '<i class="fas fa-cog"></i> Configurações'
+};
+
+function showTab(tab) {
+  TABS.forEach(t => {
+    document.getElementById('panel-'+t)?.classList.toggle('active', t===tab);
+    document.getElementById('nav-'+t)?.classList.toggle('active', t===tab);
+  });
+  document.getElementById('topbarTitle').innerHTML = tabTitles[tab] || '';
+
+  if (tab === 'dashboard') loadDashboard();
+  if (tab === 'users')     loadUsersTable();
+  if (tab === 'logs')      loadLogs();
+  if (tab === 'settings')  loadDbInfo();
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOADING
+═══════════════════════════════════════════════════════ */
+function showLoading() { document.getElementById('loadingOverlay').classList.add('show'); }
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════ */
+async function loadDashboard() {
+  try {
+    const [usersRes, sessRes, chkRes] = await Promise.all([
+      fetch('tables/usuarios?limit=200').then(r=>r.json()),
+      fetch('tables/sessoes?limit=200').then(r=>r.json()),
+      fetch('tables/checklists?limit=200').then(r=>r.json())
+    ]);
+    const users    = usersRes.data  || [];
+    const sessoes  = sessRes.data   || [];
+    const checks   = chkRes.data    || [];
+    const ativos   = users.filter(u=>u.active).length;
+    const admins   = users.filter(u=>u.role==='admin').length;
+
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card"><div class="stat-icon si-blue"><i class="fas fa-users"></i></div>
+        <div><div class="stat-val">${users.length}</div><div class="stat-lbl">Total de Usuários</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-green"><i class="fas fa-user-check"></i></div>
+        <div><div class="stat-val">${ativos}</div><div class="stat-lbl">Usuários Ativos</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-purple"><i class="fas fa-crown"></i></div>
+        <div><div class="stat-val">${admins}</div><div class="stat-lbl">Administradores</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-teal"><i class="fas fa-clipboard-check"></i></div>
+        <div><div class="stat-val">${checks.length}</div><div class="stat-lbl">Checklists Salvos</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-orange"><i class="fas fa-sign-in-alt"></i></div>
+        <div><div class="stat-val">${sessoes.length}</div><div class="stat-lbl">Total de Acessos</div></div></div>
+    `;
+  } catch(e) {
+    showToast('Erro ao carregar dashboard','error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   TABELA DE USUÁRIOS
+═══════════════════════════════════════════════════════ */
+let allUsers = [];
+
+async function loadUsersTable() {
+  const tbody = document.getElementById('usersBody');
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--n400);">
+    <i class="fas fa-spinner fa-spin"></i> Carregando...</td></tr>`;
+  try {
+    allUsers = await fetchAllUsers();
+    renderUsersTable(allUsers);
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--danger);">
+      <i class="fas fa-exclamation-circle"></i> Erro ao carregar usuários.</td></tr>`;
+  }
+}
+
+function renderUsersTable(users) {
+  const tbody = document.getElementById('usersBody');
+  if (!users.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+      <i class="fas fa-users"></i><p>Nenhum usuário cadastrado.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = users.map(u => {
+    const isMe     = u.id === session.id;
+    const colors   = avatarColor(u.username || '');
+    const initials = u.avatar_initials || getInitials(u.name || '');
+    const lastLogin = u.last_login
+      ? new Date(u.last_login).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})
+      : '—';
+    const email = u.email || '<span style="color:var(--n400);">—</span>';
+
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="user-avatar-sm" style="background:${colors};">${initials}</div>
+          <div>
+            <div style="font-weight:700;font-size:.86rem;">@${u.username}</div>
+            ${isMe ? '<div style="font-size:.7rem;color:var(--success);font-weight:700;">● você</div>' : ''}
+          </div>
+        </div>
+      </td>
+      <td><span style="font-weight:500;">${u.name || '—'}</span></td>
+      <td style="font-size:.82rem;color:var(--n500);">${email}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-admin':'badge-user'}">
+        <i class="fas ${u.role==='admin'?'fa-crown':'fa-user'}"></i>
+        ${u.role==='admin'?'Admin':'Usuário'}
+      </span></td>
+      <td><span class="badge ${u.active?'badge-active':'badge-inactive'}">
+        <i class="fas ${u.active?'fa-circle':'fa-circle'}" style="font-size:.5rem;"></i>
+        ${u.active?'Ativo':'Inativo'}
+      </span></td>
+      <td style="font-size:.8rem;color:var(--n500);">${lastLogin}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon" title="Editar" onclick="openEditModal('${u.id}')">
+            <i class="fas fa-pen"></i>
+          </button>
+          <button class="btn-icon ${u.active?'danger':'success-btn'}"
+            title="${u.active?'Desativar':'Ativar'}" onclick="toggleUser('${u.id}')">
+            <i class="fas ${u.active?'fa-user-slash':'fa-user-check'}"></i>
+          </button>
+          <button class="btn-icon danger" title="Excluir" onclick="askDelete('${u.id}','${escHtml(u.name||u.username)}')">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterUsersTable(q) {
+  if (!q) { renderUsersTable(allUsers); return; }
+  const lq = q.toLowerCase();
+  renderUsersTable(allUsers.filter(u =>
+    (u.username||'').toLowerCase().includes(lq) ||
+    (u.name||'').toLowerCase().includes(lq) ||
+    (u.email||'').toLowerCase().includes(lq)
+  ));
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOGS
+═══════════════════════════════════════════════════════ */
+async function loadLogs() {
+  const tbody = document.getElementById('logsBody');
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--n400);">
+    <i class="fas fa-spinner fa-spin"></i></td></tr>`;
+  try {
+    const res  = await fetch('tables/sessoes?limit=50&sort=created_at').then(r=>r.json());
+    const logs = (res.data||[]).reverse();
+    if (!logs.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="fas fa-history"></i><p>Sem acessos registrados.</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = logs.map(l => {
+      const dt = l.login_at
+        ? new Date(l.login_at).toLocaleString('pt-BR')
+        : (l.created_at ? new Date(+l.created_at).toLocaleString('pt-BR') : '—');
+      const ua = (l.ip_info||'').substring(0,60) + ((l.ip_info||'').length>60?'…':'');
+      return `<tr>
+        <td><strong>@${escHtml(l.username||'—')}</strong></td>
+        <td><span class="badge ${l.role==='admin'?'badge-admin':'badge-user'}">
+          <i class="fas ${l.role==='admin'?'fa-crown':'fa-user'}"></i>
+          ${l.role==='admin'?'Admin':'Usuário'}
+        </span></td>
+        <td style="font-size:.82rem;color:var(--n500);">${dt}</td>
+        <td style="font-size:.76rem;color:var(--n400);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(l.ip_info||'')}">${ua||'—'}</td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--danger);padding:20px;">Erro ao carregar.</td></tr>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   DB INFO
+═══════════════════════════════════════════════════════ */
+async function loadDbInfo() {
+  try {
+    const [u,s,c] = await Promise.all([
+      fetch('tables/usuarios?limit=1').then(r=>r.json()),
+      fetch('tables/sessoes?limit=1').then(r=>r.json()),
+      fetch('tables/checklists?limit=1').then(r=>r.json()),
+    ]);
+    document.getElementById('dbInfo').innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;">
+        ${dbRow('fas fa-users','si-blue','Usuários',u.total||0)}
+        ${dbRow('fas fa-sign-in-alt','si-teal','Sessões registradas',s.total||0)}
+        ${dbRow('fas fa-clipboard-check','si-green','Checklists salvos',c.total||0)}
+      </div>`;
+  } catch(e) {
+    document.getElementById('dbInfo').innerHTML = '<div style="color:var(--danger);font-size:.84rem;">Erro ao carregar.</div>';
+  }
+}
+function dbRow(icon,cls,label,val) {
+  return `<div style="background:var(--n50);border:1px solid var(--n200);border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px;">
+    <div class="stat-icon ${cls}" style="width:36px;height:36px;border-radius:8px;font-size:.9rem;"><i class="${icon}"></i></div>
+    <div><div style="font-size:1.1rem;font-weight:800;color:var(--n900);">${val}</div>
+    <div style="font-size:.75rem;color:var(--n500);">${label}</div></div></div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MODAL CREATE / EDIT
+═══════════════════════════════════════════════════════ */
+let editMode = false;
+let currentRole = 'user';
+
+function openCreateModal() {
+  editMode = false;
+  currentRole = 'user';
+  document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-plus"></i> Criar Novo Usuário';
+  document.getElementById('editDbId').value = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fEmail').value = '';
+  document.getElementById('fUsername').value = '';
+  document.getElementById('fPassword').value = '';
+  document.getElementById('fPasswordEdit').value = '';
+  document.getElementById('fgPassword').style.display = 'block';
+  document.getElementById('fgPasswordEdit').style.display = 'none';
+  document.getElementById('modalAlert').classList.remove('visible');
+  hideStrength('modalStrength'); hideStrength('modalStrength2');
+  selectRole('user');
+  updateAvatarPreview();
+  openModal('userModal');
+}
+
+function openEditModal(id) {
+  const u = allUsers.find(x => x.id === id);
+  if (!u) return;
+  editMode = true;
+  currentRole = u.role || 'user';
+  document.getElementById('modalTitle').innerHTML = '<i class="fas fa-pen"></i> Editar Usuário';
+  document.getElementById('editDbId').value = u.id;
+  document.getElementById('fName').value = u.name || '';
+  document.getElementById('fEmail').value = u.email || '';
+  document.getElementById('fUsername').value = u.username || '';
+  document.getElementById('fPassword').value = '';
+  document.getElementById('fPasswordEdit').value = '';
+  document.getElementById('fgPassword').style.display = 'none';
+  document.getElementById('fgPasswordEdit').style.display = 'block';
+  document.getElementById('modalAlert').classList.remove('visible');
+  hideStrength('modalStrength'); hideStrength('modalStrength2');
+  selectRole(u.role || 'user');
+  updateAvatarPreview();
+  openModal('userModal');
+}
+
+function selectRole(role) {
+  currentRole = role;
+  document.getElementById('roleCardUser').className  = 'role-card' + (role==='user' ?' selected-user':'');
+  document.getElementById('roleCardAdmin').className = 'role-card' + (role==='admin'?' selected-admin':'');
+  document.querySelector(`input[name="fRole"][value="${role}"]`).checked = true;
+
+  const perms = {
+    user:  [
+      {ok:true,  text:'Acesso ao formulário de checklist'},
+      {ok:true,  text:'Preencher e imprimir registros'},
+      {ok:true,  text:'Salvar rascunho'},
+      {ok:false, text:'Gerenciar usuários'},
+      {ok:false, text:'Ver painel administrativo'},
+      {ok:false, text:'Acessar histórico de acessos'},
+    ],
+    admin: [
+      {ok:true, text:'Acesso ao formulário de checklist'},
+      {ok:true, text:'Preencher e imprimir registros'},
+      {ok:true, text:'Salvar rascunho'},
+      {ok:true, text:'Gerenciar usuários'},
+      {ok:true, text:'Ver painel administrativo'},
+      {ok:true, text:'Acessar histórico de acessos'},
+    ]
+  };
+  document.getElementById('permsList').innerHTML = (perms[role]||[]).map(p =>
+    `<div class="perm-item">
+      <i class="fas fa-${p.ok?'check-circle':'times-circle'} ${p.ok?'perm-ok':'perm-no'}"></i>
+      <span style="color:${p.ok?'var(--n700)':'var(--n400)'};">${p.text}</span>
+    </div>`
+  ).join('');
+
+  const rLabel = role === 'admin' ? '👑 Administrador' : '👤 Usuário';
+  document.getElementById('previewRole').textContent = rLabel;
+}
+
+function updateAvatarPreview() {
+  const name = document.getElementById('fName').value.trim();
+  const ini  = name ? getInitials(name) : '?';
+  document.getElementById('avatarPreview').textContent = ini;
+  document.getElementById('previewName').textContent   = name || 'Novo Usuário';
+}
+
+async function saveUser() {
+  const btn  = document.getElementById('modalSaveBtn');
+  const alert = document.getElementById('modalAlert');
+  alert.classList.remove('visible');
+
+  const name     = document.getElementById('fName').value.trim();
+  const email    = document.getElementById('fEmail').value.trim();
+  const username = document.getElementById('fUsername').value.trim();
+  const role     = currentRole;
+
+  if (!name || !username) {
+    showModalAlert('Nome e usuário são obrigatórios.');
+    return;
+  }
+  if (!/^[a-z0-9._-]+$/.test(username)) {
+    showModalAlert('Usuário só pode conter letras minúsculas, números, ponto, hífen e _.');
+    return;
+  }
+
+  btn.innerHTML = '<div class="spinner"></div> Salvando...';
+  btn.disabled  = true;
+
+  try {
+    let res;
+    if (editMode) {
+      const dbId   = document.getElementById('editDbId').value;
+      const newPass = document.getElementById('fPasswordEdit').value;
+      const fields  = { name, email, username, role };
+      if (newPass) fields.password = newPass;
+      res = await updateUser(dbId, fields);
+    } else {
+      const password = document.getElementById('fPassword').value;
+      res = await createUser({ name, email, username, password, role });
+    }
+
+    if (!res.success) {
+      showModalAlert(res.error);
+    } else {
+      closeModal('userModal');
+      showToast(editMode ? '✅ Usuário atualizado!' : '✅ Usuário criado com sucesso!', 'success');
+      await loadUsersTable();
+      loadDashboard();
+    }
+  } catch(e) {
+    showModalAlert('Erro inesperado: ' + e.message);
+  } finally {
+    btn.innerHTML = '<i class="fas fa-save"></i> Salvar Usuário';
+    btn.disabled  = false;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOGGLE ATIVO
+═══════════════════════════════════════════════════════ */
+async function toggleUser(id) {
+  try {
+    const res = await toggleUserActive(id);
+    if (!res.success) { showToast('❌ ' + res.error, 'error'); return; }
+    showToast(res.user.active ? '✅ Usuário ativado.' : '⚠️ Usuário desativado.', res.user.active?'success':'warning');
+    await loadUsersTable();
+    loadDashboard();
+  } catch(e) { showToast('Erro: '+e.message,'error'); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   DELETE
+═══════════════════════════════════════════════════════ */
+let pendingDeleteId = null;
+function askDelete(id, name) {
+  pendingDeleteId = id;
+  document.getElementById('deleteUserName').textContent = name;
+  openModal('deleteModal');
+}
+async function confirmDelete() {
+  if (!pendingDeleteId) return;
+  const btn = document.getElementById('confirmDeleteBtn');
+  btn.innerHTML = '<div class="spinner"></div>';
+  btn.disabled  = true;
+  try {
+    const res = await deleteUser(pendingDeleteId);
+    if (!res.success) { showToast('❌ '+res.error,'error'); }
+    else {
+      closeModal('deleteModal');
+      showToast('🗑️ Usuário excluído.','warning');
+      await loadUsersTable();
+      loadDashboard();
+    }
+  } catch(e) { showToast('Erro: '+e.message,'error'); }
+  finally {
+    btn.innerHTML = '<i class="fas fa-trash"></i> Excluir';
+    btn.disabled  = false;
+    pendingDeleteId = null;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ALTERAR SENHA
+═══════════════════════════════════════════════════════ */
+async function changeMyPassword() {
+  const atual    = document.getElementById('passAtual').value;
+  const nova     = document.getElementById('passNova').value;
+  const confirma = document.getElementById('passConfirm').value;
+  const alertEl  = document.getElementById('passAlert');
+  alertEl.classList.remove('visible');
+  alertEl.className = 'alert alert-error';
+
+  if (nova !== confirma) {
+    alertEl.textContent = 'As senhas não coincidem.';
+    alertEl.classList.add('visible'); return;
+  }
+  const res = await changeOwnPassword(session.db_id || session.id, atual, nova);
+  if (!res.success) {
+    alertEl.textContent = res.error;
+    alertEl.classList.add('visible'); return;
+  }
+  alertEl.className = 'alert alert-success';
+  alertEl.textContent = '✅ Senha alterada com sucesso!';
+  alertEl.classList.add('visible');
+  document.getElementById('passAtual').value  = '';
+  document.getElementById('passNova').value   = '';
+  document.getElementById('passConfirm').value = '';
+  hideStrength('mainStrength');
+}
+
+/* ═══════════════════════════════════════════════════════
+   FORÇA DA SENHA
+═══════════════════════════════════════════════════════ */
+function evalStrength(val, containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!val) { el.style.display='none'; return; }
+  el.style.display = 'block';
+
+  let score = 0;
+  if (val.length >= 6)  score++;
+  if (val.length >= 10) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+
+  const cfg = [
+    { pct:'20%', color:'#ef4444', text:'Muito fraca' },
+    { pct:'40%', color:'#f97316', text:'Fraca' },
+    { pct:'60%', color:'#eab308', text:'Razoável' },
+    { pct:'80%', color:'#3b82f6', text:'Boa' },
+    { pct:'100%', color:'#22c55e', text:'Forte 💪' },
+  ][Math.min(score,4)];
+
+  const fillId   = containerId === 'mainStrength' ? 'mainStrFill'   : containerId === 'modalStrength' ? 'modalStrFill'  : 'modalStrFill2';
+  const textId   = containerId === 'mainStrength' ? 'mainStrText'   : containerId === 'modalStrength' ? 'modalStrText'  : 'modalStrText2';
+
+  const fill = document.getElementById(fillId);
+  const txt  = document.getElementById(textId);
+  if (fill) { fill.style.width = cfg.pct; fill.style.background = cfg.color; }
+  if (txt)  { txt.textContent = cfg.text; txt.style.color = cfg.color; }
+}
+
+function hideStrength(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════ */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showModalAlert(msg) {
+  const el = document.getElementById('modalAlert');
+  el.textContent = msg;
+  el.className = 'alert alert-error visible';
+}
+
+function toggleEye(inputId, btn) {
+  const inp  = document.getElementById(inputId);
+  const icon = btn.querySelector('i');
+  if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+  else                          { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+}
+
+function avatarColor(str) {
+  const colors = [
+    'linear-gradient(135deg,#3b82f6,#06b6d4)',
+    'linear-gradient(135deg,#8b5cf6,#6d28d9)',
+    'linear-gradient(135deg,#10b981,#059669)',
+    'linear-gradient(135deg,#f59e0b,#d97706)',
+    'linear-gradient(135deg,#ef4444,#dc2626)',
+    'linear-gradient(135deg,#ec4899,#db2777)',
+    'linear-gradient(135deg,#14b8a6,#0d9488)',
+  ];
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h<<5)-h);
+  return colors[Math.abs(h) % colors.length];
+}
+
+function escHtml(s) {
+  return (s||'').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])
+  );
+}
+
+// Fechar modal clicando fora
+['userModal','deleteModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) closeModal(id);
+  });
+});
+
+// Fechar com ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') ['userModal','deleteModal'].forEach(closeModal);
+});
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+let toastTm;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  clearTimeout(toastTm);
+  t.textContent = msg;
+  t.className = `toast${type?' toast-'+type:''}`;
+  void t.offsetWidth;
+  t.classList.add('show');
+  toastTm = setTimeout(() => t.classList.remove('show'), 3400);
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+loadDashboard();
+</script>
+</body>
+</html>

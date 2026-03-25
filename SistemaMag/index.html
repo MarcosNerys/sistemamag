@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist de Teste e Calibração – Impressão 3D em Resina</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <script src="js/auth.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-logo">
+        <i class="fas fa-flask"></i>
+        <span>CheckLab 3D</span>
+      </div>
+      <div class="header-actions">
+        <!-- Info do usuário logado -->
+        <div class="user-chip" id="userChip" style="display:none;">
+          <div class="user-chip-avatar" id="chipAvatar">U</div>
+          <div class="user-chip-info">
+            <span class="user-chip-name" id="chipName">Usuário</span>
+            <span class="user-chip-role" id="chipRole">—</span>
+          </div>
+        </div>
+        <!-- Botão Admin (só para ADM) -->
+        <a href="admin.html" class="btn btn-secondary" id="btnAdmin" style="display:none;">
+          <i class="fas fa-crown"></i> Painel ADM
+        </a>
+        <button class="btn btn-secondary" id="btnReset" onclick="resetForm()">
+          <i class="fas fa-redo"></i> Limpar
+        </button>
+        <button class="btn btn-primary" id="btnPrint" onclick="printForm()">
+          <i class="fas fa-print"></i> Imprimir / PDF
+        </button>
+        <button class="btn btn-success" id="btnSave" onclick="saveToLocalStorage()">
+          <i class="fas fa-save"></i> Salvar
+        </button>
+        <button class="btn btn-secondary" onclick="logout()" title="Sair">
+          <i class="fas fa-sign-out-alt"></i> Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER DE RASCUNHO SALVO -->
+  <div class="draft-banner no-print" id="draftBanner" style="display:none;">
+    <i class="fas fa-info-circle"></i>
+    Você tem um rascunho salvo. <button onclick="loadFromLocalStorage()">Carregar</button> ou <button onclick="dismissDraft()">Descartar</button>
+  </div>
+
+  <!-- FORMULÁRIO PRINCIPAL -->
+  <main class="container">
+
+    <!-- TÍTULO DO DOCUMENTO -->
+    <div class="doc-title print-only">
+      <h1>🧪 CHECKLIST DE TESTE E CALIBRAÇÃO – IMPRESSÃO 3D EM RESINA</h1>
+    </div>
+
+    <div class="form-header">
+      <div class="form-title">
+        <span class="badge badge-lab"><i class="fas fa-microscope"></i> Laboratório</span>
+        <h1>🧪 Checklist de Teste e Calibração</h1>
+        <p class="form-subtitle">Impressão 3D em Resina – Odontologia / Prototipagem</p>
+      </div>
+      <div class="form-progress no-print">
+        <div class="progress-label">Progresso de preenchimento</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">0%</div>
+      </div>
+    </div>
+
+    <form id="checklistForm" novalidate>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 0 – IDENTIFICAÇÃO DO TESTE -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="0">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-id-badge"></i></span>
+          <h2>🦷 Identificação do Teste</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="data">📅 Data <span class="required">*</span></label>
+              <input type="date" id="data" name="data" required />
+            </div>
+            <div class="form-group">
+              <label for="responsavel">👤 Responsável <span class="required">*</span></label>
+              <input type="text" id="responsavel" name="responsavel" placeholder="Nome completo" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🔬 Tipo de Teste <span class="required">*</span></label>
+            <div class="checkbox-group horizontal">
+              <label class="checkbox-label">
+                <input type="checkbox" name="tipoTeste" value="exposicao" />
+                <span class="checkmark"></span> Exposição
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="tipoTeste" value="dimensional" />
+                <span class="checkmark"></span> Dimensional
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="tipoTeste" value="adesao" />
+                <span class="checkmark"></span> Adesão
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="tipoTeste" value="repetibilidade" />
+                <span class="checkmark"></span> Repetibilidade
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 1 – DADOS DO EQUIPAMENTO -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="1">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-cogs"></i></span>
+          <h2>🔹 1. Dados do Equipamento</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impressora">🖨️ Impressora</label>
+              <input type="text" id="impressora" name="impressora" placeholder="Nome da impressora" />
+            </div>
+            <div class="form-group">
+              <label for="marcaModelo">🏷️ Marca / Modelo</label>
+              <input type="text" id="marcaModelo" name="marcaModelo" placeholder="Ex.: Elegoo Saturn 3" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>⚙️ Tecnologia</label>
+              <div class="radio-group horizontal">
+                <label class="radio-label">
+                  <input type="radio" name="tecnologia" value="LCD" />
+                  <span class="radiomark"></span> LCD
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="tecnologia" value="DLP" />
+                  <span class="radiomark"></span> DLP
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="tecnologia" value="SLA" />
+                  <span class="radiomark"></span> SLA
+                </label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="pixelXY">📐 Tamanho do Pixel XY (µm)</label>
+              <input type="number" id="pixelXY" name="pixelXY" placeholder="Ex.: 35" min="0" step="0.1" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🔄 Firmware Atualizado</label>
+            <div class="radio-group horizontal">
+              <label class="radio-label">
+                <input type="radio" name="firmware" value="sim" />
+                <span class="radiomark"></span> Sim
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="firmware" value="nao" />
+                <span class="radiomark"></span> Não
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 2 – DADOS DA RESINA -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="2">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-flask"></i></span>
+          <h2>🔹 2. Dados da Resina</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="resinaMarca">🏭 Marca da Resina</label>
+              <input type="text" id="resinaMarca" name="resinaMarca" placeholder="Ex.: Fôrmlabs, Asiga..." />
+            </div>
+            <div class="form-group">
+              <label for="resinaLote">🔢 Lote</label>
+              <input type="text" id="resinaLote" name="resinaLote" placeholder="Número do lote" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="resinaValidade">📅 Validade</label>
+              <input type="date" id="resinaValidade" name="resinaValidade" />
+            </div>
+            <div class="form-group">
+              <label for="resinaCor">🎨 Cor</label>
+              <input type="text" id="resinaCor" name="resinaCor" placeholder="Ex.: Clear, Nude, A2..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>🧪 Tipo de Resina</label>
+              <div class="checkbox-group horizontal">
+                <label class="checkbox-label">
+                  <input type="checkbox" name="tipoResina" value="modelo" />
+                  <span class="checkmark"></span> Modelo
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="tipoResina" value="guia_cirurgico" />
+                  <span class="checkmark"></span> Guia Cirúrgico
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="tipoResina" value="placa" />
+                  <span class="checkmark"></span> Placa
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" name="tipoResina" value="provisorio" />
+                  <span class="checkmark"></span> Provisório
+                </label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="resinaViscosidade">💧 Viscosidade (se informado)</label>
+              <input type="text" id="resinaViscosidade" name="resinaViscosidade" placeholder="Ex.: 500 cPs" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 3 – CONDIÇÕES AMBIENTAIS -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="3">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-thermometer-half"></i></span>
+          <h2>🔹 3. Condições Ambientais</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="temperatura">🌡️ Temperatura Ambiente (°C) <span class="required">*</span></label>
+              <div class="input-unit">
+                <input type="number" id="temperatura" name="temperatura" placeholder="Ex.: 22" min="-20" max="60" step="0.1" required />
+                <span class="unit">°C</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="umidade">💧 Umidade Relativa (%) <small class="optional">– opcional</small></label>
+              <div class="input-unit">
+                <input type="number" id="umidade" name="umidade" placeholder="Ex.: 55" min="0" max="100" step="0.1" />
+                <span class="unit">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>🏠 Ambiente Controlado</label>
+            <div class="radio-group horizontal">
+              <label class="radio-label">
+                <input type="radio" name="ambienteControlado" value="sim" />
+                <span class="radiomark"></span> Sim
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="ambienteControlado" value="nao" />
+                <span class="radiomark"></span> Não
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 4 – CONFIGURAÇÃO DE IMPRESSÃO -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="4">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-sliders-h"></i></span>
+          <h2>🔹 4. Configuração de Impressão</h2>
+        </div>
+        <div class="section-body">
+          <div class="params-grid">
+            <div class="form-group">
+              <label for="layerHeight">📏 Layer Height</label>
+              <div class="input-unit">
+                <input type="number" id="layerHeight" name="layerHeight" placeholder="Ex.: 0.05" min="0" step="0.001" />
+                <span class="unit">mm</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="bottomLayers">🔢 Bottom Layers</label>
+              <input type="number" id="bottomLayers" name="bottomLayers" placeholder="Ex.: 6" min="0" step="1" />
+            </div>
+            <div class="form-group">
+              <label for="bottomExposure">⚡ Bottom Exposure</label>
+              <div class="input-unit">
+                <input type="number" id="bottomExposure" name="bottomExposure" placeholder="Ex.: 40" min="0" step="0.1" />
+                <span class="unit">s</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="normalExposure">💡 Normal Exposure</label>
+              <div class="input-unit">
+                <input type="number" id="normalExposure" name="normalExposure" placeholder="Ex.: 3" min="0" step="0.1" />
+                <span class="unit">s</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="liftDistance">↕️ Lift Distance</label>
+              <div class="input-unit">
+                <input type="number" id="liftDistance" name="liftDistance" placeholder="Ex.: 5" min="0" step="0.1" />
+                <span class="unit">mm</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="liftSpeed">🚀 Lift Speed</label>
+              <div class="input-unit">
+                <input type="number" id="liftSpeed" name="liftSpeed" placeholder="Ex.: 60" min="0" step="1" />
+                <span class="unit">mm/min</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="lightOffDelay">⏱️ Light-off Delay</label>
+              <input type="text" id="lightOffDelay" name="lightOffDelay" placeholder="Ex.: 2s ou N/A" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 5 – TESTE DE EXPOSIÇÃO -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="5">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-sun"></i></span>
+          <h2>🔹 5. Teste de Exposição</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-group">
+            <label>📂 Arquivo Utilizado</label>
+            <div class="radio-group horizontal">
+              <label class="radio-label">
+                <input type="radio" name="arquivoExposicao" value="validation_matrix" />
+                <span class="radiomark"></span> Validation Matrix
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="arquivoExposicao" value="ameralabs" />
+                <span class="radiomark"></span> AmeraLabs
+              </label>
+              <label class="radio-label" id="outroArquivoLabel">
+                <input type="radio" name="arquivoExposicao" value="outro" onchange="toggleOutroArquivo()" />
+                <span class="radiomark"></span> Outro:
+                <input type="text" id="outroArquivoTexto" name="outroArquivoTexto" placeholder="Especificar..." class="inline-input" style="display:none;" />
+              </label>
+            </div>
+          </div>
+          <div class="subsection-title">📋 Avaliação</div>
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="avaliacaoExposicao" value="detalhes_finos" />
+              <span class="checkmark"></span> Detalhes finos visíveis
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="avaliacaoExposicao" value="microfuros" />
+              <span class="checkmark"></span> Microfuros abertos corretamente
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="avaliacaoExposicao" value="texto_legivel" />
+              <span class="checkmark"></span> Texto legível
+            </label>
+          </div>
+          <div class="subsection-title">📊 Resultado</div>
+          <div class="radio-group horizontal">
+            <label class="radio-label result-radio result-sub">
+              <input type="radio" name="resultadoExposicao" value="subexposto" onchange="updateExposureAdjust()" />
+              <span class="radiomark"></span> Subexposto
+            </label>
+            <label class="radio-label result-radio result-ok">
+              <input type="radio" name="resultadoExposicao" value="ideal" onchange="updateExposureAdjust()" />
+              <span class="radiomark"></span> ✅ Ideal
+            </label>
+            <label class="radio-label result-radio result-over">
+              <input type="radio" name="resultadoExposicao" value="superexposto" onchange="updateExposureAdjust()" />
+              <span class="radiomark"></span> Superexposto
+            </label>
+          </div>
+          <div class="subsection-title">➡️ Ajuste Necessário</div>
+          <div class="radio-group horizontal" id="ajusteExposicaoGroup">
+            <label class="radio-label">
+              <input type="radio" name="ajusteExposicao" value="aumentar" />
+              <span class="radiomark"></span> Aumentar exposição
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="ajusteExposicao" value="diminuir" />
+              <span class="radiomark"></span> Diminuir exposição
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="ajusteExposicao" value="manter" />
+              <span class="radiomark"></span> Manter
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 6 – TESTE DIMENSIONAL -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="6">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-ruler-combined"></i></span>
+          <h2>🔹 6. Teste Dimensional</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-group">
+            <label for="pecaTeste">📦 Peça Teste</label>
+            <input type="text" id="pecaTeste" name="pecaTeste" placeholder="Identificação da peça utilizada" />
+          </div>
+          <div class="subsection-title">📏 Medidas</div>
+          <div class="dimensional-table-wrap">
+            <table class="dimensional-table">
+              <thead>
+                <tr>
+                  <th>Eixo</th>
+                  <th>Esperado (mm)</th>
+                  <th>Medido (mm)</th>
+                  <th>Diferença (mm)</th>
+                  <th>Tolerância</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="axis-label axis-x">X</td>
+                  <td>
+                    <input type="number" id="xEsperado" name="xEsperado" placeholder="0.00"
+                           step="0.01" class="dim-input" oninput="calcDiff('x')" />
+                  </td>
+                  <td>
+                    <input type="number" id="xMedido" name="xMedido" placeholder="0.00"
+                           step="0.01" class="dim-input" oninput="calcDiff('x')" />
+                  </td>
+                  <td>
+                    <input type="text" id="xDiff" name="xDiff" class="dim-result" readonly placeholder="—" />
+                  </td>
+                  <td id="xTol" class="tol-cell">—</td>
+                </tr>
+                <tr>
+                  <td class="axis-label axis-y">Y</td>
+                  <td>
+                    <input type="number" id="yEsperado" name="yEsperado" placeholder="0.00"
+                           step="0.01" class="dim-input" oninput="calcDiff('y')" />
+                  </td>
+                  <td>
+                    <input type="number" id="yMedido" name="yMedido" placeholder="0.00"
+                           step="0.01" class="dim-input" oninput="calcDiff('y')" />
+                  </td>
+                  <td>
+                    <input type="text" id="yDiff" name="yDiff" class="dim-result" readonly placeholder="—" />
+                  </td>
+                  <td id="yTol" class="tol-cell">—</td>
+                </tr>
+                <tr>
+                  <td class="axis-label axis-z">Z</td>
+                  <td>
+                    <input type="number" id="zEsperado" name="zEsperado" placeholder="0.00"
+                           step="0.01" class="dim-input" oninput="calcDiff('z')" />
+                  </td>
+                  <td>
+                    <input type="number" id="zMedido" name="zMedido" placeholder="0.00"
+                           step="0.01" class="dim-input" oninput="calcDiff('z')" />
+                  </td>
+                  <td>
+                    <input type="text" id="zDiff" name="zDiff" class="dim-result" readonly placeholder="—" />
+                  </td>
+                  <td id="zTol" class="tol-cell">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tolerance-legend">
+            <span class="tol-ok-badge"><i class="fas fa-check-circle"></i> Dentro ±0,1 mm</span>
+            <span class="tol-fail-badge"><i class="fas fa-times-circle"></i> Fora ±0,1 mm</span>
+          </div>
+          <div class="form-group mt-12">
+            <label>✔️ Tolerância Geral</label>
+            <div class="radio-group horizontal">
+              <label class="radio-label">
+                <input type="radio" name="toleranciaGeral" value="dentro" id="tolDentro" />
+                <span class="radiomark"></span> Dentro (±0,1 mm)
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="toleranciaGeral" value="fora" id="tolFora" />
+                <span class="radiomark"></span> Fora
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 7 – TESTE DE ADESÃO -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="7">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-layer-group"></i></span>
+          <h2>🔹 7. Teste de Adesão (Plataforma)</h2>
+        </div>
+        <div class="section-body">
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="adesao" value="aderiu" />
+              <span class="checkmark"></span> Peça aderiu corretamente
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="adesao" value="sem_descolamento" />
+              <span class="checkmark"></span> Não houve descolamento
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="adesao" value="sem_deformacao" />
+              <span class="checkmark"></span> Base sem deformação
+            </label>
+          </div>
+          <div class="subsection-title">📊 Resultado</div>
+          <div class="radio-group horizontal">
+            <label class="radio-label result-radio result-ok">
+              <input type="radio" name="resultadoAdesao" value="ok" />
+              <span class="radiomark"></span> ✅ OK
+            </label>
+            <label class="radio-label result-radio result-fail">
+              <input type="radio" name="resultadoAdesao" value="falha" />
+              <span class="radiomark"></span> ❌ Falha
+            </label>
+          </div>
+          <div class="subsection-title">➡️ Ajuste</div>
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="ajusteAdesao" value="aumentar_bottom_exposure" />
+              <span class="checkmark"></span> Aumentar bottom exposure
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="ajusteAdesao" value="aumentar_camadas_base" />
+              <span class="checkmark"></span> Aumentar camadas base
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 8 – TESTE DE REPETIBILIDADE -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="8">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-redo-alt"></i></span>
+          <h2>🔹 8. Teste de Repetibilidade</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="numPecas">🔢 Nº de Peças Impressas</label>
+              <input type="number" id="numPecas" name="numPecas" placeholder="Ex.: 5" min="1" step="1" />
+            </div>
+          </div>
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="repetibilidade" value="todas_iguais" />
+              <span class="checkmark"></span> Todas iguais dimensionalmente
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="repetibilidade" value="sem_variacao" />
+              <span class="checkmark"></span> Sem variação significativa
+            </label>
+          </div>
+          <div class="subsection-title">📊 Resultado</div>
+          <div class="radio-group horizontal">
+            <label class="radio-label result-radio result-ok">
+              <input type="radio" name="resultadoRepetibilidade" value="consistente" />
+              <span class="radiomark"></span> ✅ Consistente
+            </label>
+            <label class="radio-label result-radio result-fail">
+              <input type="radio" name="resultadoRepetibilidade" value="inconsistente" />
+              <span class="radiomark"></span> ❌ Inconsistente
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 9 – ANÁLISE VISUAL -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="9">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-eye"></i></span>
+          <h2>🔹 9. Análise Visual</h2>
+        </div>
+        <div class="section-body">
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="analiseVisual" value="superficie_lisa" />
+              <span class="checkmark"></span> Superfície lisa
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="analiseVisual" value="sem_linhas" />
+              <span class="checkmark"></span> Sem linhas excessivas
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="analiseVisual" value="sem_falhas" />
+              <span class="checkmark"></span> Sem falhas estruturais
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="analiseVisual" value="sem_delaminacao" />
+              <span class="checkmark"></span> Sem delaminação
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 10 – PÓS-PROCESSAMENTO -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="10">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-magic"></i></span>
+          <h2>🔹 10. Pós-Processamento</h2>
+        </div>
+        <div class="section-body">
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="posProcessamento" value="lavagem" />
+              <span class="checkmark"></span> Lavagem realizada corretamente
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="posProcessamento" value="cura_uv" />
+              <span class="checkmark"></span> Cura UV realizada
+            </label>
+          </div>
+          <div class="form-row mt-12">
+            <div class="form-group">
+              <label for="tempoCura">⏱️ Tempo de Cura</label>
+              <div class="input-unit">
+                <input type="number" id="tempoCura" name="tempoCura" placeholder="Ex.: 15" min="0" step="1" />
+                <span class="unit">min</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>⚠️ Peça Deformou Após Cura</label>
+            <div class="radio-group horizontal">
+              <label class="radio-label result-radio result-fail">
+                <input type="radio" name="deformouAposCura" value="sim" />
+                <span class="radiomark"></span> Sim
+              </label>
+              <label class="radio-label result-radio result-ok">
+                <input type="radio" name="deformouAposCura" value="nao" />
+                <span class="radiomark"></span> Não
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 11 – RESULTADO FINAL -->
+      <!-- ============================================================ -->
+      <section class="form-section section-result" data-section="11">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-clipboard-check"></i></span>
+          <h2>🔹 11. Resultado Final do Teste</h2>
+        </div>
+        <div class="section-body">
+          <div class="result-selector">
+            <label class="result-card result-aprovado" id="cardAprovado">
+              <input type="radio" name="resultadoFinal" value="aprovado" onchange="updateResultCard()" />
+              <span class="result-icon"><i class="fas fa-check-circle"></i></span>
+              <span class="result-text">APROVADO</span>
+            </label>
+            <label class="result-card result-reprovado" id="cardReprovado">
+              <input type="radio" name="resultadoFinal" value="reprovado" onchange="updateResultCard()" />
+              <span class="result-icon"><i class="fas fa-times-circle"></i></span>
+              <span class="result-text">REPROVADO</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 12 – PARÂMETROS VALIDADOS -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="12">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-bookmark"></i></span>
+          <h2>🔹 12. Parâmetros Validados (Registro Final)</h2>
+        </div>
+        <div class="section-body">
+          <div class="validated-banner">✔️ Usar este bloco como padrão oficial</div>
+          <div class="params-grid">
+            <div class="form-group">
+              <label for="valLayerHeight">📏 Layer Height</label>
+              <input type="text" id="valLayerHeight" name="valLayerHeight" placeholder="Ex.: 0.05 mm" />
+            </div>
+            <div class="form-group">
+              <label for="valBottomExposure">⚡ Bottom Exposure</label>
+              <input type="text" id="valBottomExposure" name="valBottomExposure" placeholder="Ex.: 40 s" />
+            </div>
+            <div class="form-group">
+              <label for="valNormalExposure">💡 Normal Exposure</label>
+              <input type="text" id="valNormalExposure" name="valNormalExposure" placeholder="Ex.: 3 s" />
+            </div>
+            <div class="form-group">
+              <label for="valLiftSpeed">🚀 Lift Speed</label>
+              <input type="text" id="valLiftSpeed" name="valLiftSpeed" placeholder="Ex.: 60 mm/min" />
+            </div>
+          </div>
+          <div class="form-group mt-12">
+            <label class="checkbox-label">
+              <input type="checkbox" name="perfilSalvo" value="sim" />
+              <span class="checkmark"></span>
+              Perfil salvo no software
+              <select name="softwarePerfil" id="softwarePerfil" class="inline-select">
+                <option value="">Selecionar...</option>
+                <option value="chitubox">CHITUBOX</option>
+                <option value="lychee">Lychee</option>
+                <option value="preform">PreForm</option>
+                <option value="otro">Outro</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 13 – OBSERVAÇÕES -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="13">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-sticky-note"></i></span>
+          <h2>🔹 13. Observações</h2>
+        </div>
+        <div class="section-body">
+          <textarea id="observacoes" name="observacoes" rows="5"
+                    placeholder="Registre aqui observações relevantes sobre o teste, intercorrências, notas técnicas, etc..."></textarea>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 14 – ASSINATURA -->
+      <!-- ============================================================ -->
+      <section class="form-section" data-section="14">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-signature"></i></span>
+          <h2>🔹 14. Assinatura</h2>
+        </div>
+        <div class="section-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="assResponsavel">👤 Responsável</label>
+              <input type="text" id="assResponsavel" name="assResponsavel" placeholder="Nome completo" />
+            </div>
+            <div class="form-group">
+              <label for="assinatura">✒️ Assinatura <small class="optional">(digital)</small></label>
+              <input type="text" id="assinatura" name="assinatura" placeholder="Assinatura digital ou iniciais" />
+            </div>
+          </div>
+          <div class="signature-line-wrap">
+            <div class="signature-line">
+              <span>Assinatura: ___________________________</span>
+              <span>Data: ___/___/______</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 15 – FREQUÊNCIA RECOMENDADA -->
+      <!-- ============================================================ -->
+      <section class="form-section section-alert-blue" data-section="15">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-brain"></i></span>
+          <h2>🧠 Frequência Recomendada de Testes</h2>
+        </div>
+        <div class="section-body">
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="frequencia" value="nova_resina" />
+              <span class="checkmark"></span> Nova resina
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="frequencia" value="novo_lote" />
+              <span class="checkmark"></span> Novo lote
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="frequencia" value="nova_impressora" />
+              <span class="checkmark"></span> Mudança de impressora
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="frequencia" value="problemas_qualidade" />
+              <span class="checkmark"></span> Problemas de qualidade
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="frequencia" value="rotina_mensal" />
+              <span class="checkmark"></span> Rotina mensal
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SEÇÃO 16 – ALERTAS IMPORTANTES -->
+      <!-- ============================================================ -->
+      <section class="form-section section-alert-red" data-section="16">
+        <div class="section-header">
+          <span class="section-icon"><i class="fas fa-exclamation-triangle"></i></span>
+          <h2>⚠️ Alertas Importantes</h2>
+        </div>
+        <div class="section-body">
+          <div class="checkbox-group vertical">
+            <label class="checkbox-label">
+              <input type="checkbox" name="alertas" value="sem_validacao" />
+              <span class="checkmark"></span> NÃO usar parâmetros sem validação
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="alertas" value="testar_novo_lote" />
+              <span class="checkmark"></span> Sempre testar novo lote de resina
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="alertas" value="registrar_testes" />
+              <span class="checkmark"></span> Registrar todos os testes
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="alertas" value="manter_historico" />
+              <span class="checkmark"></span> Manter histórico para rastreabilidade
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTÕES FINAIS -->
+      <div class="form-actions no-print">
+        <button type="button" class="btn btn-lg btn-secondary" onclick="resetForm()">
+          <i class="fas fa-redo"></i> Limpar Tudo
+        </button>
+        <button type="button" class="btn btn-lg btn-success" onclick="saveToLocalStorage()">
+          <i class="fas fa-save"></i> Salvar Rascunho
+        </button>
+        <button type="button" class="btn btn-lg" onclick="saveChecklistToDB()"
+          style="background:#7c3aed;color:#fff;border:none;">
+          <i class="fas fa-database"></i> Salvar no Banco
+        </button>
+        <button type="button" class="btn btn-lg btn-outline-primary" onclick="window.open('blank.html','_blank')" style="background:#fff;border:2px solid #2563eb;color:#2563eb;">
+          <i class="fas fa-file-pdf"></i> Imprimir em Branco
+        </button>
+        <button type="button" class="btn btn-lg btn-primary" onclick="printForm()">
+          <i class="fas fa-print"></i> Imprimir Preenchido
+        </button>
+      </div>
+
+    </form>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer no-print">
+    <p>🧪 CheckLab 3D – Sistema de Calibração para Impressão 3D em Resina &nbsp;|&nbsp; <span id="footerYear"></span></p>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/script.js"></script>
+  <script>
+    // Verificação de autenticação e exibição de info do usuário
+    (function() {
+      const sess = requireAuth('login.html');
+      if (!sess) return;
+
+      // Mostrar chip de usuário
+      const chip = document.getElementById('userChip');
+      if (chip) chip.style.display = 'flex';
+
+      const avatar = document.getElementById('chipAvatar');
+      if (avatar) avatar.textContent = sess.name.charAt(0).toUpperCase();
+
+      const chipName = document.getElementById('chipName');
+      if (chipName) chipName.textContent = sess.name;
+
+      const chipRole = document.getElementById('chipRole');
+      if (chipRole) chipRole.textContent = sess.role === 'admin' ? '👑 Admin' : '👤 Usuário';
+
+      // Mostrar botão ADM apenas para administradores
+      if (sess.role === 'admin') {
+        const btnAdmin = document.getElementById('btnAdmin');
+        if (btnAdmin) btnAdmin.style.display = 'inline-flex';
+      }
+
+      // Preencher campo responsável automaticamente se vazio
+      const respInput = document.getElementById('responsavel');
+      if (respInput && !respInput.value) {
+        respInput.value = sess.name;
+      }
+    })();
+  </script>
+</body>
+</html>
